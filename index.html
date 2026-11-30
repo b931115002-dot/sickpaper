@@ -1,0 +1,1341 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>多國語健康記錄 | Personal Health Record (Pocket EMR)</title>
+  <style>
+    :root {
+      --bg-page: #f0f9f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #e6f4f1;
+      --bg-pill: #f1f5f9;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #ccfbf1;
+      --accent-text: #115e59;
+      --border: #cbd5e1;
+      --border-strong: #99f6e4;
+      --shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
+      --badge-ok-bg: #dcfce7;
+      --badge-ok-text: #166534;
+      --badge-alert-bg: #fee2e2;
+      --badge-alert-text: #991b1b;
+      --blood-bg: #dc2626;
+      --blood-text: #ffffff;
+      --header-grad: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+    }
+
+    /* 風格 2：溫暖風 (Warm Care) */
+    [data-theme="warm"] {
+      --bg-page: #fdf8f3;
+      --bg-card: #ffffff;
+      --bg-subtle: #fef3c7;
+      --bg-pill: #f5efe6;
+      --text-main: #292524;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: #fde68a;
+      --accent-text: #92400e;
+      --border: #e7e5e4;
+      --border-strong: #fcd34d;
+      --shadow: 0 10px 25px -5px rgba(217, 119, 6, 0.14), 0 4px 10px -2px rgba(41, 37, 36, 0.05);
+      --badge-ok-bg: #dcfce7;
+      --badge-ok-text: #166534;
+      --badge-alert-bg: #fee2e2;
+      --badge-alert-text: #991b1b;
+      --blood-bg: #b91c1c;
+      --blood-text: #ffffff;
+      --header-grad: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+    }
+
+    /* 風格 3：鋼鐵意志風 (Iron Will / Tactical HUD) */
+    [data-theme="iron"] {
+      --bg-page: #0b1120;
+      --bg-card: #131c31;
+      --bg-subtle: #1e293b;
+      --bg-pill: #1e293b;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-text: #7dd3fc;
+      --border: #334155;
+      --border-strong: #0284c7;
+      --shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.15);
+      --badge-ok-bg: rgba(34, 197, 94, 0.18);
+      --badge-ok-text: #4ade80;
+      --badge-alert-bg: rgba(239, 68, 68, 0.22);
+      --badge-alert-text: #f87171;
+      --blood-bg: #ef4444;
+      --blood-text: #ffffff;
+      --header-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0369a1 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      line-height: 1.55;
+    }
+
+    .app-container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: var(--header-grad);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 13.5px;
+      opacity: 0.92;
+    }
+
+    .hero-patient-pill {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .patient-quick {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .blood-badge {
+      background: var(--blood-bg);
+      color: var(--blood-text);
+      font-weight: 900;
+      font-size: 15px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      letter-spacing: 0.5px;
+    }
+
+    .nkda-pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: #166534;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* Control Panel */
+    .control-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 58px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-pill);
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    [data-theme="iron"] .pill-btn.active {
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    /* Action Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+
+    .tool-btn.active-toggle {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    /* Chapter Tabs */
+    .chapter-nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chapter-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chap-tab {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chap-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="iron"] .chap-tab.active {
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+      transition: transform 0.2s ease, background-color 0.25s ease;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--bg-subtle);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: bold;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .card-subtitle-bilingual {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .page-indicator {
+      background: var(--bg-subtle);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Info Grid & Rows */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .info-item {
+      background: var(--bg-pill);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .info-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .info-sub {
+      font-size: 13px;
+      color: var(--accent-text);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    /* Record List Items */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      background: var(--bg-pill);
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+
+    .record-year {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .record-main {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .record-bilingual {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .status-box {
+      background: var(--badge-ok-bg);
+      color: var(--badge-ok-text);
+      border-radius: 14px;
+      padding: 16px;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Flip Navigation Footer */
+    .flip-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-pill);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    [data-theme="iron"] .nav-btn.primary {
+      color: #0b1120;
+      font-weight: 800;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .close-btn {
+      background: var(--bg-pill);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-pill);
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .swipe-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    @media print {
+      .control-panel, .chapter-nav, .flip-footer, .swipe-hint {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body data-theme="fresh">
+  <div class="app-container">
+    <!-- Hero Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-badge">🩺 Personal Health Record · Pocket EMR</div>
+          <h1 id="ui-app-title">多國語健康記錄</h1>
+          <p id="ui-app-desc">隨身攜帶的多語醫療資訊卡，支援五國語言與風格切換，方便跨國就醫與照護溝通。</p>
+        </div>
+      </div>
+      <div class="hero-patient-pill">
+        <div class="patient-quick">
+          <strong id="hero-name" style="font-size:17px;">洪聖惠 (HUNG, SHENG-HUI)</strong>
+          <span id="hero-basic-meta" style="font-size:13px; opacity:0.9;">1977/03/21 · 女性 · 155cm / 50kg</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="blood-badge" id="hero-blood">AB</span>
+          <span class="nkda-pill" id="hero-allergy-badge">✓ NKDA 無過敏</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Language & Theme Controls -->
+    <section class="control-panel">
+      <div class="control-row">
+        <span class="control-label" id="lbl-lang">🌐 語言</span>
+        <div class="btn-group" id="lang-buttons">
+          <button type="button" class="pill-btn active" data-lang="zh-TW">繁體中文</button>
+          <button type="button" class="pill-btn" data-lang="zh-CN">简体中文</button>
+          <button type="button" class="pill-btn" data-lang="en">English</button>
+          <button type="button" class="pill-btn" data-lang="ja">日本語</button>
+          <button type="button" class="pill-btn" data-lang="ko">한국어</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label" id="lbl-theme">🎨 風格</span>
+        <div class="btn-group" id="theme-buttons">
+          <button type="button" class="pill-btn active" data-theme-val="fresh" id="theme-fresh">🌿 清新風</button>
+          <button type="button" class="pill-btn" data-theme-val="warm" id="theme-warm">☀️ 溫暖風</button>
+          <button type="button" class="pill-btn" data-theme-val="iron" id="theme-iron">🛡️ 鋼鐵意志風</button>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="tool-btn" id="btn-bilingual">🔀 <span id="txt-bilingual">雙語對照：關</span></button>
+          <button type="button" class="tool-btn" id="btn-view-mode">📑 <span id="txt-view-mode">全部展開檢視</span></button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="tool-btn" id="btn-edit">✏️ <span id="txt-edit">編輯資料</span></button>
+          <button type="button" class="tool-btn" id="btn-download-html">💾 <span id="txt-download">下載離線版</span></button>
+          <button type="button" class="tool-btn" id="btn-print">🖨️ <span id="txt-print">列印</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter Pills -->
+    <nav class="chapter-nav" id="chapter-nav"></nav>
+
+    <!-- Card Content Container -->
+    <main id="cards-container"></main>
+
+    <div class="swipe-hint" id="swipe-hint">💡 提示：可使用左右方向鍵（← / →）或手機左右滑動翻頁</div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✏️ 編輯個人健康記錄（自動儲存於本機）</h3>
+        <button type="button" class="close-btn" id="close-edit">✕</button>
+      </div>
+      <div class="form-group">
+        <label>姓名（繁體中文）</label>
+        <input type="text" class="form-control" id="edit-name-tw" />
+      </div>
+      <div class="form-group">
+        <label>護照英文拼音 (English Name)</label>
+        <input type="text" class="form-control" id="edit-name-en" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>出生日期 (YYYY/MM/DD)</label>
+          <input type="text" class="form-control" id="edit-dob" />
+        </div>
+        <div class="form-group">
+          <label>血型 (Blood Type)</label>
+          <select class="form-control" id="edit-blood">
+            <option value="AB">AB</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="O">O</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>身高 (cm)</label>
+          <input type="number" class="form-control" id="edit-height" />
+        </div>
+        <div class="form-group">
+          <label>體重 (kg)</label>
+          <input type="number" class="form-control" id="edit-weight" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>緊急聯絡人（姓名與電話）</label>
+        <input type="text" class="form-control" id="edit-emergency" placeholder="例如：王大明 +886-912-345-678" />
+      </div>
+      <div class="form-group">
+        <label>補充醫療備註（選填）</label>
+        <textarea class="form-control" id="edit-note" rows="2" placeholder="可填寫醫院名稱、特殊提醒等"></textarea>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px;">
+        <button type="button" class="tool-btn" id="btn-reset-data">↺ 恢復預設資料</button>
+        <button type="button" class="pill-btn active" id="btn-save-edit">💾 儲存更新</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'pocket_emr_hung_5lang_v2';
+
+    const DEFAULT_RECORD = {
+      name: {
+        'zh-TW': '洪聖惠',
+        'zh-CN': '洪圣惠',
+        'en': 'HUNG, SHENG-HUI',
+        'ja': '洪 聖惠（ホン・セイケイ）',
+        'ko': '홍성혜 (HUNG, SHENG-HUI)'
+      },
+      dob: '1977/03/21',
+      gender: {
+        'zh-TW': '女性',
+        'zh-CN': '女性',
+        'en': 'Female',
+        'ja': '女性',
+        'ko': '여성'
+      },
+      blood: 'AB',
+      height: 155,
+      weight: 50,
+      emergency: '',
+      note: '',
+      surgeries: [
+        {
+          year: '2024（民國113年）',
+          yearIntl: '2024',
+          title: {
+            'zh-TW': '脊椎神經纖維瘤切除術',
+            'zh-CN': '脊柱神经纤维瘤切除术',
+            'en': 'Spinal Neurofibroma Resection',
+            'ja': '脊椎神経線維腫摘出術',
+            'ko': '척추 신경섬유종 절제술'
+          }
+        },
+        {
+          year: '2021（民國110年）',
+          yearIntl: '2021',
+          title: {
+            'zh-TW': '脊椎神經纖維瘤切除術',
+            'zh-CN': '脊柱神经纤维瘤切除术',
+            'en': 'Spinal Neurofibroma Resection',
+            'ja': '脊椎神経線維腫摘出術',
+            'ko': '척추 신경섬유종 절제술'
+          }
+        },
+        {
+          year: '2018（民國107年）',
+          yearIntl: '2018',
+          title: {
+            'zh-TW': '脊椎神經纖維瘤切除術',
+            'zh-CN': '脊柱神经纤维瘤切除术',
+            'en': 'Spinal Neurofibroma Resection',
+            'ja': '脊椎神経線維腫摘出術',
+            'ko': '척추 신경섬유종 절제술'
+          }
+        }
+      ]
+    };
+
+    const I18N = {
+      'zh-TW': {
+        appTitle: '多國語健康記錄',
+        appDesc: '隨身攜帶的多語醫療資訊卡，支援五國語言與風格切換，方便跨國就醫與照護溝通。',
+        lblLang: '🌐 語言',
+        lblTheme: '🎨 風格',
+        themeFresh: '🌿 清新風',
+        themeWarm: '☀️ 溫暖風',
+        themeIron: '🛡️ 鋼鐵意志風',
+        bilingualOn: '雙語對照：開',
+        bilingualOff: '雙語對照：關',
+        viewAll: '全部展開檢視',
+        viewCard: '返回翻頁卡片',
+        editBtn: '編輯資料',
+        downloadBtn: '下載離線版',
+        printBtn: '列印',
+        prev: '上一頁 Previous',
+        next: '下一頁 Next',
+        nkdaBadge: '✓ NKDA 無過敏',
+        swipeHint: '💡 提示：可使用左右方向鍵（← / →）或手機左右滑動翻頁',
+        chapters: ['基本資料', '病史', '過敏史', '家族史', '手術史', '用藥史'],
+        fields: {
+          name: '姓名',
+          dob: '出生日期',
+          gender: '性別',
+          blood: '血型',
+          hw: '身高 / 體重',
+          emergency: '緊急聯絡人',
+          note: '醫療備註',
+          notSet: '尚未填寫（可點右上角「編輯資料」新增）',
+          noHistory: '無已知慢性疾病或特殊病史',
+          noAllergy: '無已知藥物、食物或環境過敏 (NKDA)',
+          noFamily: '無已知重大遺傳或特殊家族病史',
+          noMeds: '目前無常規處方用藥',
+          surgeryCount: '共 3 次重大手術紀錄（依時間由近至遠排列）'
+        }
+      },
+      'zh-CN': {
+        appTitle: '多国语健康记录',
+        appDesc: '随身携带的多语医疗信息卡，支持五国语言与风格切换，方便跨国就医与照护沟通。',
+        lblLang: '🌐 语言',
+        lblTheme: '🎨 风格',
+        themeFresh: '🌿 清新风',
+        themeWarm: '☀️ 温暖风',
+        themeIron: '🛡️ 钢铁意志风',
+        bilingualOn: '双语对照：开',
+        bilingualOff: '双语对照：关',
+        viewAll: '全部展开查看',
+        viewCard: '返回翻页卡片',
+        editBtn: '编辑资料',
+        downloadBtn: '下载离线版',
+        printBtn: '打印',
+        prev: '上一页 Previous',
+        next: '下一页 Next',
+        nkdaBadge: '✓ NKDA 无过敏',
+        swipeHint: '💡 提示：可使用左右方向键（← / →）或手机左右滑动翻页',
+        chapters: ['基本资料', '病史', '过敏史', '家族史', '手术史', '用药史'],
+        fields: {
+          name: '姓名',
+          dob: '出生日期',
+          gender: '性别',
+          blood: '血型',
+          hw: '身高 / 体重',
+          emergency: '紧急联系人',
+          note: '医疗备注',
+          notSet: '尚未填写（可点击“编辑资料”添加）',
+          noHistory: '无已知慢性疾病或特殊病史',
+          noAllergy: '无已知药物、食物或环境过敏 (NKDA)',
+          noFamily: '无已知重大遗传或特殊家族病史',
+          noMeds: '目前无常规处方用药',
+          surgeryCount: '共 3 次重大手术记录（按时间由近至远排列）'
+        }
+      },
+      'en': {
+        appTitle: 'Personal Health Record',
+        appDesc: 'Portable multilingual medical card supporting 5 languages and theme styles for international medical care.',
+        lblLang: '🌐 Lang',
+        lblTheme: '🎨 Theme',
+        themeFresh: '🌿 Fresh',
+        themeWarm: '☀️ Warm',
+        themeIron: '🛡️ Iron Will',
+        bilingualOn: 'Bilingual: ON',
+        bilingualOff: 'Bilingual: OFF',
+        viewAll: 'Expand All Cards',
+        viewCard: 'Card Flip View',
+        editBtn: 'Edit',
+        downloadBtn: 'Save Offline',
+        printBtn: 'Print',
+        prev: 'Previous',
+        next: 'Next',
+        nkdaBadge: '✓ NKDA (No Known Allergies)',
+        swipeHint: '💡 Tip: Use Left/Right arrow keys or swipe horizontally to flip cards',
+        chapters: ['Basic Info', 'Medical History', 'Allergies', 'Family History', 'Surgical History', 'Medications'],
+        fields: {
+          name: 'Full Name',
+          dob: 'Date of Birth',
+          gender: 'Sex / Gender',
+          blood: 'Blood Type',
+          hw: 'Height / Weight',
+          emergency: 'Emergency Contact',
+          note: 'Medical Notes',
+          notSet: 'Not specified (Tap "Edit" to add)',
+          noHistory: 'No known chronic diseases or significant past medical history',
+          noAllergy: 'No Known Drug, Food, or Environmental Allergies (NKDA)',
+          noFamily: 'No known significant hereditary or family medical history',
+          noMeds: 'No regular prescription medications',
+          surgeryCount: '3 Major Surgical Procedures (Most recent first)'
+        }
+      },
+      'ja': {
+        appTitle: '多言語健康記録',
+        appDesc: '海外での受診や医療コミュニケーションをサポートする携帯型多言語医療情報カード（5言語・3スタイル対応）。',
+        lblLang: '🌐 言語',
+        lblTheme: '🎨 スタイル',
+        themeFresh: '🌿 フレッシュ',
+        themeWarm: '☀️ ウォーム',
+        themeIron: '🛡️ アイアン',
+        bilingualOn: '二言語併記：ON',
+        bilingualOff: '二言語併記：OFF',
+        viewAll: 'すべて表示',
+        viewCard: 'カード切替表示',
+        editBtn: '編集',
+        downloadBtn: 'オフライン保存',
+        printBtn: '印刷',
+        prev: '前へ Previous',
+        next: '次へ Next',
+        nkdaBadge: '✓ アレルギーなし (NKDA)',
+        swipeHint: '💡 ヒント：左右キーまたはスワイプでカードをめくれます',
+        chapters: ['基本情報', '既往歴', 'アレルギー歴', '家族歴', '手術歴', '服薬歴'],
+        fields: {
+          name: '氏名',
+          dob: '生年月日',
+          gender: '性別',
+          blood: '血液型',
+          hw: '身長 / 体重',
+          emergency: '緊急連絡先',
+          note: '医療メモ',
+          notSet: '未記入（「編集」から追加可能）',
+          noHistory: '既知の慢性疾患・特記すべき既往歴なし',
+          noAllergy: '既知の薬剤・食物・環境アレルギーなし (NKDA)',
+          noFamily: '特記すべき遺伝性疾患・家族歴なし',
+          noMeds: '現在常用している処方薬なし',
+          surgeryCount: '主な手術歴 3件（新しい順）'
+        }
+      },
+      'ko': {
+        appTitle: '다국어 건강 기록',
+        appDesc: '해외 진료 및 의료진과의 원활한 소통을 위한 휴대용 다국어 의료 정보 카드 (5개 국어 · 3가지 테마).',
+        lblLang: '🌐 언어',
+        lblTheme: '🎨 스타일',
+        themeFresh: '🌿 프레시',
+        themeWarm: '☀️ 웜톤',
+        themeIron: '🛡️ 아이언 윌',
+        bilingualOn: '이중언어: 켜짐',
+        bilingualOff: '이중언어: 꺼짐',
+        viewAll: '전체 펼쳐보기',
+        viewCard: '카드 넘기기 보기',
+        editBtn: '정보 수정',
+        downloadBtn: '오프라인 저장',
+        printBtn: '인쇄',
+        prev: '이전 Previous',
+        next: '다음 Next',
+        nkdaBadge: '✓ 알레르기 없음 (NKDA)',
+        swipeHint: '💡 팁: 좌우 방향키 또는 화면 스와이프로 카드를 넘길 수 있습니다',
+        chapters: ['기본 정보', '병력', '알레르기력', '가족력', '수술력', '복약력'],
+        fields: {
+          name: '성명',
+          dob: '생년월일',
+          gender: '성별',
+          blood: '혈액형',
+          hw: '신장 / 체중',
+          emergency: '비상 연락처',
+          note: '의료 메모',
+          notSet: '미입력 ("정보 수정"에서 추가 가능)',
+          noHistory: '알려진 만성 질환 또는 특이 병력 없음',
+          noAllergy: '알려진 약물·음식·환경 알레르기 없음 (NKDA)',
+          noFamily: '알려진 주요 유전 질환 또는 가족력 없음',
+          noMeds: '현재 정기적으로 복용 중인 처방약 없음',
+          surgeryCount: '주요 수술 이력 총 3건 (최신순)'
+        }
+      }
+    };
+
+    const CHAPTER_ICONS = ['🪪', '🩺', '⚠️', '👨‍👩‍👧', '🏥', '💊'];
+
+    let state = {
+      lang: 'zh-TW',
+      theme: 'fresh',
+      bilingual: false,
+      viewAll: false,
+      chapter: 0,
+      record: loadRecord()
+    };
+
+    function loadRecord() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_RECORD));
+    }
+
+    function saveRecord() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.record));
+      } catch (e) {}
+    }
+
+    function calcBMI(h, w) {
+      if (!h || !w) return '';
+      const m = h / 100;
+      return (w / (m * m)).toFixed(1);
+    }
+
+    function getSecondaryLang(primary) {
+      return primary === 'zh-TW' ? 'en' : 'zh-TW';
+    }
+
+    function biText(primaryText, secondaryText) {
+      if (!state.bilingual || !secondaryText || primaryText === secondaryText) return '';
+      return '<div class="info-sub">' + secondaryText + '</div>';
+    }
+
+    function renderChapterBody(idx) {
+      const t = I18N[state.lang];
+      const secLang = getSecondaryLang(state.lang);
+      const t2 = I18N[secLang];
+      const r = state.record;
+      const bmi = calcBMI(r.height, r.weight);
+
+      if (idx === 0) {
+        const hwVal = r.height + ' cm / ' + r.weight + ' kg' + (bmi ? ' (BMI ' + bmi + ')' : '');
+        const emergencyVal = r.emergency
+          ? r.emergency
+          : '<span style="color:var(--text-muted);font-weight:500;">' + t.fields.notSet + '</span>';
+        const noteBlock = r.note
+          ? '<div class="info-item" style="margin-top:12px;"><div class="info-label">' + t.fields.note + '</div><div class="info-value" style="font-size:14.5px;">' + r.note + '</div></div>'
+          : '';
+
+        return '<div class="info-grid">' +
+          '<div class="info-item">' +
+            '<div class="info-label">' + t.fields.name + (state.bilingual ? ' / ' + t2.fields.name : '') + '</div>' +
+            '<div class="info-value">' + (r.name[state.lang] || r.name['zh-TW']) + '</div>' +
+            biText(r.name[state.lang], r.name[secLang]) +
+          '</div>' +
+          '<div class="info-item">' +
+            '<div class="info-label">' + t.fields.dob + (state.bilingual ? ' / ' + t2.fields.dob : '') + '</div>' +
+            '<div class="info-value">' + r.dob + '</div>' +
+          '</div>' +
+          '<div class="info-item">' +
+            '<div class="info-label">' + t.fields.gender + (state.bilingual ? ' / ' + t2.fields.gender : '') + '</div>' +
+            '<div class="info-value">' + r.gender[state.lang] + '</div>' +
+            biText(r.gender[state.lang], r.gender[secLang]) +
+          '</div>' +
+          '<div class="info-item">' +
+            '<div class="info-label">' + t.fields.blood + (state.bilingual ? ' / ' + t2.fields.blood : '') + '</div>' +
+            '<div class="info-value" style="color:#dc2626; font-size:20px;">' + r.blood + '</div>' +
+          '</div>' +
+          '<div class="info-item">' +
+            '<div class="info-label">' + t.fields.hw + (state.bilingual ? ' / ' + t2.fields.hw : '') + '</div>' +
+            '<div class="info-value">' + hwVal + '</div>' +
+          '</div>' +
+          '<div class="info-item">' +
+            '<div class="info-label">' + t.fields.emergency + (state.bilingual ? ' / ' + t2.fields.emergency : '') + '</div>' +
+            '<div class="info-value" style="font-size:14.5px;">' + emergencyVal + '</div>' +
+          '</div>' +
+        '</div>' + noteBlock;
+      }
+
+      if (idx === 1) {
+        return '<div class="status-box"><span>✅</span><div><div>' + t.fields.noHistory + '</div>' +
+          (state.bilingual ? '<div style="font-size:13px; opacity:0.85; margin-top:3px;">' + t2.fields.noHistory + '</div>' : '') +
+          '</div></div>';
+      }
+
+      if (idx === 2) {
+        return '<div class="status-box"><span>🛡️</span><div><div>' + t.fields.noAllergy + '</div>' +
+          (state.bilingual ? '<div style="font-size:13px; opacity:0.85; margin-top:3px;">' + t2.fields.noAllergy + '</div>' : '') +
+          '</div></div>';
+      }
+
+      if (idx === 3) {
+        return '<div class="status-box"><span>✅</span><div><div>' + t.fields.noFamily + '</div>' +
+          (state.bilingual ? '<div style="font-size:13px; opacity:0.85; margin-top:3px;">' + t2.fields.noFamily + '</div>' : '') +
+          '</div></div>';
+      }
+
+      if (idx === 4) {
+        const items = r.surgeries.map(function(s) {
+          const yr = (state.lang === 'zh-TW' || state.lang === 'zh-CN') ? s.year : s.yearIntl;
+          const mainTitle = s.title[state.lang];
+          const secTitle = s.title[secLang];
+          return '<div class="record-item">' +
+            '<div class="record-year">📅 ' + yr + '</div>' +
+            '<div class="record-main">' + mainTitle + '</div>' +
+            (state.bilingual ? '<div class="record-bilingual">' + secTitle + '</div>' : '') +
+          '</div>';
+        }).join('');
+        return '<div style="font-size:13px; color:var(--text-muted); font-weight:700; margin-bottom:10px;">' +
+          t.fields.surgeryCount + '</div><div class="record-list">' + items + '</div>';
+      }
+
+      if (idx === 5) {
+        return '<div class="status-box"><span>💊</span><div><div>' + t.fields.noMeds + '</div>' +
+          (state.bilingual ? '<div style="font-size:13px; opacity:0.85; margin-top:3px;">' + t2.fields.noMeds + '</div>' : '') +
+          '</div></div>';
+      }
+      return '';
+    }
+
+    function render() {
+      const t = I18N[state.lang];
+      const secLang = getSecondaryLang(state.lang);
+      const t2 = I18N[secLang];
+      const r = state.record;
+
+      document.body.setAttribute('data-theme', state.theme);
+
+      document.getElementById('ui-app-title').textContent = t.appTitle;
+      document.getElementById('ui-app-desc').textContent = t.appDesc;
+      document.getElementById('lbl-lang').textContent = t.lblLang;
+      document.getElementById('lbl-theme').textContent = t.lblTheme;
+      document.getElementById('theme-fresh').textContent = t.themeFresh;
+      document.getElementById('theme-warm').textContent = t.themeWarm;
+      document.getElementById('theme-iron').textContent = t.themeIron;
+      document.getElementById('txt-bilingual').textContent = state.bilingual ? t.bilingualOn : t.bilingualOff;
+      document.getElementById('txt-view-mode').textContent = state.viewAll ? t.viewCard : t.viewAll;
+      document.getElementById('txt-edit').textContent = t.editBtn;
+      document.getElementById('txt-download').textContent = t.downloadBtn;
+      document.getElementById('txt-print').textContent = t.printBtn;
+      document.getElementById('swipe-hint').textContent = t.swipeHint;
+
+      document.getElementById('hero-name').textContent =
+        state.lang === 'en' ? r.name.en : r.name[state.lang] + ' (' + r.name.en + ')';
+      document.getElementById('hero-basic-meta').textContent =
+        r.dob + ' · ' + r.gender[state.lang] + ' · ' + r.height + 'cm / ' + r.weight + 'kg';
+      document.getElementById('hero-blood').textContent = r.blood;
+      document.getElementById('hero-allergy-badge').textContent = t.nkdaBadge;
+
+      document.querySelectorAll('#lang-buttons .pill-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-lang') === state.lang);
+      });
+      document.querySelectorAll('#theme-buttons .pill-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-theme-val') === state.theme);
+      });
+      document.getElementById('btn-bilingual').classList.toggle('active-toggle', state.bilingual);
+      document.getElementById('btn-view-mode').classList.toggle('active-toggle', state.viewAll);
+
+      const navEl = document.getElementById('chapter-nav');
+      navEl.style.display = state.viewAll ? 'none' : 'flex';
+      navEl.innerHTML = t.chapters.map(function(chap, idx) {
+        return '<button type="button" class="chap-tab ' + (idx === state.chapter ? 'active' : '') + '" data-idx="' + idx + '">' +
+          (idx + 1) + '. ' + chap + '</button>';
+      }).join('');
+
+      const container = document.getElementById('cards-container');
+      const indices = state.viewAll ? [0, 1, 2, 3, 4, 5] : [state.chapter];
+
+      container.innerHTML = indices.map(function(idx) {
+        const footerHtml = !state.viewAll
+          ? '<div class="flip-footer">' +
+              '<button type="button" class="nav-btn" data-nav="prev" ' + (idx === 0 ? 'disabled' : '') + '>← ' + t.prev + '</button>' +
+              '<button type="button" class="nav-btn primary" data-nav="next" ' + (idx === 5 ? 'disabled' : '') + '>' + t.next + ' →</button>' +
+            '</div>'
+          : '';
+
+        return '<article class="card">' +
+          '<div class="card-header">' +
+            '<div class="card-title-wrap">' +
+              '<div class="card-icon">' + CHAPTER_ICONS[idx] + '</div>' +
+              '<div>' +
+                '<h2 class="card-title">' + t.chapters[idx] + '</h2>' +
+                (state.bilingual ? '<div class="card-subtitle-bilingual">' + t2.chapters[idx] + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="page-indicator">' + (idx + 1) + ' / 6</div>' +
+          '</div>' +
+          renderChapterBody(idx) +
+          footerHtml +
+        '</article>';
+      }).join('');
+    }
+
+    // Event Delegation on document so buttons always work reliably
+    document.addEventListener('click', function(e) {
+      const langBtn = e.target.closest('#lang-buttons .pill-btn');
+      if (langBtn) {
+        state.lang = langBtn.getAttribute('data-lang');
+        render();
+        return;
+      }
+
+      const themeBtn = e.target.closest('#theme-buttons .pill-btn');
+      if (themeBtn) {
+        state.theme = themeBtn.getAttribute('data-theme-val');
+        render();
+        return;
+      }
+
+      const tabBtn = e.target.closest('.chap-tab');
+      if (tabBtn) {
+        state.chapter = Number(tabBtn.getAttribute('data-idx'));
+        render();
+        return;
+      }
+
+      const navBtn = e.target.closest('[data-nav]');
+      if (navBtn && !navBtn.disabled) {
+        const dir = navBtn.getAttribute('data-nav');
+        if (dir === 'prev' && state.chapter > 0) {
+          state.chapter--;
+          render();
+        } else if (dir === 'next' && state.chapter < 5) {
+          state.chapter++;
+          render();
+        }
+        return;
+      }
+
+      if (e.target.closest('#btn-bilingual')) {
+        state.bilingual = !state.bilingual;
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-view-mode')) {
+        state.viewAll = !state.viewAll;
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-print')) {
+        window.print();
+        return;
+      }
+
+      if (e.target.closest('#btn-edit')) {
+        const r = state.record;
+        document.getElementById('edit-name-tw').value = r.name['zh-TW'];
+        document.getElementById('edit-name-en').value = r.name.en;
+        document.getElementById('edit-dob').value = r.dob;
+        document.getElementById('edit-blood').value = r.blood;
+        document.getElementById('edit-height').value = r.height;
+        document.getElementById('edit-weight').value = r.weight;
+        document.getElementById('edit-emergency').value = r.emergency || '';
+        document.getElementById('edit-note').value = r.note || '';
+        document.getElementById('edit-modal').classList.add('open');
+        return;
+      }
+
+      if (e.target.closest('#close-edit')) {
+        document.getElementById('edit-modal').classList.remove('open');
+        return;
+      }
+
+      if (e.target.closest('#btn-save-edit')) {
+        const r = state.record;
+        r.name['zh-TW'] = document.getElementById('edit-name-tw').value.trim() || r.name['zh-TW'];
+        r.name.en = document.getElementById('edit-name-en').value.trim() || r.name.en;
+        r.dob = document.getElementById('edit-dob').value.trim() || r.dob;
+        r.blood = document.getElementById('edit-blood').value;
+        r.height = Number(document.getElementById('edit-height').value) || r.height;
+        r.weight = Number(document.getElementById('edit-weight').value) || r.weight;
+        r.emergency = document.getElementById('edit-emergency').value.trim();
+        r.note = document.getElementById('edit-note').value.trim();
+        saveRecord();
+        document.getElementById('edit-modal').classList.remove('open');
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-reset-data')) {
+        state.record = JSON.parse(JSON.stringify(DEFAULT_RECORD));
+        saveRecord();
+        document.getElementById('edit-modal').classList.remove('open');
+        render();
+        return;
+      }
+
+      if (e.target.closest('#btn-download-html')) {
+        const docClone = document.documentElement.cloneNode(true);
+        const serialized = '<!DOCTYPE html>\n' + docClone.outerHTML;
+        const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+        const blob = new Blob([bom, serialized], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      }
+    });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+      if (document.getElementById('edit-modal').classList.contains('open')) return;
+      if (state.viewAll) return;
+      if (e.key === 'ArrowLeft' && state.chapter > 0) {
+        state.chapter--;
+        render();
+      } else if (e.key === 'ArrowRight' && state.chapter < 5) {
+        state.chapter++;
+        render();
+      }
+    });
+
+    // Touch swipe navigation
+    let touchStartX = 0;
+    document.addEventListener('touchstart', function(e) {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', function(e) {
+      if (state.viewAll || document.getElementById('edit-modal').classList.contains('open')) return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 55) {
+        if (dx < 0 && state.chapter < 5) {
+          state.chapter++;
+          render();
+        } else if (dx > 0 && state.chapter > 0) {
+          state.chapter--;
+          render();
+        }
+      }
+    }, { passive: true });
+
+    render();
+  </script>
+</body>
+</html>
